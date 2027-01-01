@@ -2453,10 +2453,13 @@ struct Run {
   // degrees off (about 25 in back), turn in place to face B, then drive
   // straight into B's corner on the diagonal. backTrim: inches further back
   // than that 45-degree spot (+ = further back, shallower angle).
+  // deeper: inches further into B along the approach (the claw stops that
+  // much past its usual spot). adjust moves the B point itself in field X/Y.
   void scoreAtB(int level, Point adjust, LiftHeights lift, double backTrim = 0,
-                int reverseMs = 280) const {
+                double deeper = 0, int reverseMs = 280) const {
 #ifdef GOAL_TRIMS_OFF
     adjust = {0, 0}; // The desktop simulator checks releases against the marks.
+    deeper = 0;
 #endif
     const Point goal = offset(goalB, adjust);
     numberedStep("P%d score B%d", level + 5, level); // B1 is loader trip 3 (P6)
@@ -2471,7 +2474,7 @@ struct Run {
     bTurnSpot = {spot.x, spot.y, (goal.x - spot.x)/toGoal, (goal.y - spot.y)/toGoal, true};
     moveToXY(spot, 8*carryScale, 0, true, 0, false, Lane::faceLoader);
     turnToPoint(goal);
-    moveToXY(goal, 8*carryScale, goalReach, false, lift.clear, false, Lane::faceB);
+    moveToXY(goal, 8*carryScale, goalReach - deeper, false, lift.clear, false, Lane::faceB);
     scorePin({secondRed, level, goal, lift}, reverseMs);
     if (level == 1 && !fault) {
       // B1 only: lift 1 in off the floor before backing out of B, and hold it
@@ -2527,11 +2530,11 @@ void autonomous(void) {
     // P2 | FLOOR PIN 1 -> A2
     bot.backUp(10, "P2 pickup / floor 1");
     bot.pickUpFloor1({-1, 0.5}, 3);  // Drive 3 in extra along the approach
-    bot.scoreFloorPin(2, {-2, -2}, {10, 4});
+    bot.scoreFloorPin(2, {-2, 0}, {10, 4});
 
     // P3 | FLOOR PIN 2 -> A3
     bot.backUp(16.25, "P3 back away from A2");  // Leave room for the corner to clear A
-    bot.pickUpFloor2({1, -2}, 5);
+    bot.pickUpFloor2({1, 0}, 5);
     bot.scoreFloorPin(3, {0, 1}, {14.5, 10});
 
     // Both three-pin runs finish here. Full 9 continues to the loader.
@@ -2548,16 +2551,17 @@ void autonomous(void) {
   bot.scoreA5({0.5, 3}, {21.5, 17});
 
   // P6 | LOADER 3 -> B1
-  bot.pickUpFromA(3, {0, 0}, 0.5);
-  bot.scoreAtB(1, {0, 0}, {7.5, 0});
+  bot.pickUpFromA(3, {0, 3}, 0.5);
+  // After the heights: turn toward B (- = earlier, in), then how much deeper into B (in)
+  bot.scoreAtB(1, {0, 0}, {7.5, 0}, -2.5, 2);
 
   // P7 | LOADER 4 -> B2
   bot.pickUpFromB(4, {0, 0});
-  bot.scoreAtB(2, {0, 0}, {10, 4});
+  bot.scoreAtB(2, {0, 0}, {10, 4}, -2.5, 2);
 
   // P8 | LOADER 5 -> B3
   bot.pickUpFromB(5, {0, 0});
-  bot.scoreAtB(3, {0, 0}, {14.5, 10.5});
+  bot.scoreAtB(3, {0, 0}, {14.5, 10.5}, -2.5, 2);
 
   // P9 | LOADER 6 -> TOGGLE 2 -> BLACK
   const LiftHeights blackLift{10, 6};

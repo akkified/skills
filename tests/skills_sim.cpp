@@ -708,11 +708,13 @@ static void tapeCycleTests() {
     // against regressions; tighten them after the braking measurement.
     assert(worst.loaderMiss<5.5);
     assert(worst.redMiss<3.25); // 3.04 with the slower carry (carryScale 0.8)
-    assert(worst.spread<3.0);
+    // 3.13 with the B turns 2.5 in earlier (less straight into B to correct).
+    assert(worst.spread<3.25);
     // With 5+7 lost on every scoring drive nothing corrects the slip from
     // the toggle 2 search pressing into the wall; the slower blue toggle
     // (toggleVoltsOther) presses a little longer, so black lands further off.
-    assert(worst.overrun<(loss ? 3.0 : 2.75));
+    // (3.7 with 5+7 lost and the B turns 2.5 in earlier.)
+    assert(worst.overrun<(loss ? 3.75 : 2.75));
     // That same run then misses black by ~10 in (see the side-wall note above).
     // The noisy set's worst run misses black by ~5.1 in (3% turn error, 0.8 in shove).
     assert(worst.blackMiss<(loss ? 10.5 : 5.5));
